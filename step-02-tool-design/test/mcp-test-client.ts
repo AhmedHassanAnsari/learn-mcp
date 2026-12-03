@@ -26,6 +26,7 @@ const toolListSchema = z.object({
   tools: z.array(
     z.object({
       name: z.string(),
+      title: z.string().optional(),
       description: z.string().optional(),
       inputSchema: z.object({
         type: z.literal("object"),
@@ -36,6 +37,8 @@ const toolListSchema = z.object({
       annotations: z
         .object({
           readOnlyHint: z.boolean().optional(),
+          destructiveHint: z.boolean().optional(),
+          idempotentHint: z.boolean().optional(),
           openWorldHint: z.boolean().optional(),
         })
         .optional(),

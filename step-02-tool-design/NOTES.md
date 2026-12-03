@@ -6,7 +6,7 @@ https://learn-mcp-step-02.ahmed-stockroom.workers.dev/mcp
 
 - The deployed `/mcp` endpoint works in Claude.
 - The deployed `/mcp` endpoint was also used from ChatGPT.
-- Screenshots for both clients are saved in this folder as `claude1.png`, `claude2.png`, `chatgpt1.png`, and `chatgpt2.png`.
+- Screenshots for both clients are saved in this folder as `claude.png`, `claude2.png`, `chatgpt.png`, and `chatgpt2.png`.
 
 ## Reflection
 

@@ -2,91 +2,129 @@ import { describe, expect, it } from "vitest";
 
 import { callTool, listTools } from "./mcp-test-client";
 
-describe("tools", () => {
-  it("lists greet and get_time as read-only tools with bounded inputs", async () => {
+describe("notes tools", () => {
+  it("publishes four clearly described tools with appropriate schemas and annotations", async () => {
     const tools = await listTools();
 
-    expect(tools.map((tool) => tool.name)).toEqual(["greet", "get_time"]);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      "list_notes",
+      "get_note",
+      "create_note",
+      "delete_note",
+    ]);
 
     for (const tool of tools) {
-      expect(tool.description?.length ?? 0).toBeGreaterThan(0);
-      expect(tool.annotations?.readOnlyHint).toBe(true);
-      expect(tool.annotations?.openWorldHint).toBe(false);
+      expect(tool.description?.length ?? 0, `${tool.name} should have a description`).toBeGreaterThan(0);
+      expect(tool.title?.length ?? 0).toBeGreaterThan(0);
+      expect(tool.outputSchema?.type).toBe("object");
     }
 
-    const greet = tools.find((tool) => tool.name === "greet");
-
-    expect(greet?.inputSchema.required).toEqual(["name"]);
-    expect(greet?.inputSchema.properties?.name).toMatchObject({
-      type: "string",
-      minLength: 1,
-      maxLength: 80,
+    const list = tools.find((tool) => tool.name === "list_notes");
+    expect(list?.annotations?.readOnlyHint).toBe(true);
+    expect(list?.inputSchema.properties?.limit).toMatchObject({
+      type: "integer",
+      minimum: 1,
+      maximum: 100,
     });
 
-    const getTime = tools.find((tool) => tool.name === "get_time");
+    const get = tools.find((tool) => tool.name === "get_note");
+    expect(get?.annotations?.readOnlyHint).toBe(true);
+    expect(get?.inputSchema.required).toEqual(["id"]);
+    expect(get?.inputSchema.properties?.id).toMatchObject({
+      type: "string",
+      format: "uuid",
+    });
 
-    expect(getTime?.inputSchema.required).toBeUndefined();
-    expect(getTime?.inputSchema.properties?.timezone).toMatchObject({
+    const create = tools.find((tool) => tool.name === "create_note");
+    expect(create?.annotations?.readOnlyHint).toBe(false);
+    expect(create?.inputSchema.required).toEqual(["title", "body", "category"]);
+    expect(create?.inputSchema.properties?.title).toMatchObject({
       type: "string",
       minLength: 1,
-      maxLength: 64,
+      maxLength: 120,
     });
+    expect(create?.inputSchema.properties?.body).toMatchObject({
+      type: "string",
+      minLength: 1,
+      maxLength: 2000,
+    });
+    expect(create?.inputSchema.properties?.category).toMatchObject({
+      enum: ["call", "follow_up", "pricing", "general"],
+    });
+
+    const remove = tools.find((tool) => tool.name === "delete_note");
+    expect(remove?.annotations?.destructiveHint).toBe(true);
+    expect(remove?.annotations?.readOnlyHint).toBe(false);
   });
 
-  it("greets the requested person and mirrors it in the text content", async () => {
-    const result = await callTool("greet", { name: "Ada Lovelace" });
-    const expected = "Hello, Ada Lovelace! Welcome from Stockroom.";
-
-    expect(result.isError).toBeUndefined();
-    expect(result.structuredContent).toEqual({ greeting: expected });
-    expect(result.content[0]?.text).toBe(expected);
-  });
-
-  it("rejects an empty or overlong name with a recoverable error", async () => {
-    const empty = await callTool("greet", { name: "   " });
-
-    expect(empty.isError).toBe(true);
-    expect(empty.content[0]?.text).toContain("Input validation error");
-
-    const tooLong = await callTool("greet", { name: "a".repeat(81) });
-
-    expect(tooLong.isError).toBe(true);
-    expect(tooLong.content[0]?.text).toContain("Input validation error");
-  });
-
-  it("returns the current time in UTC by default", async () => {
-    const before = Date.now();
-    const result = await callTool("get_time", {});
-    const after = Date.now();
-
-    expect(result.isError).toBeUndefined();
-
-    const { iso, timeZone, formatted } = result.structuredContent as {
-      iso: string;
-      timeZone: string;
-      formatted: string;
+  it("creates, lists, retrieves, and deletes a note with structured and text results", async () => {
+    const created = await callTool("create_note", {
+      title: "Karachi Foods pricing request",
+      body: "Ali asked for a price list on Friday.",
+      category: "pricing",
+    });
+    const note = created.structuredContent?.note as {
+      id: string;
+      title: string;
+      body: string;
+      category: string;
     };
 
-    expect(timeZone).toBe("UTC");
-    expect(Date.parse(iso)).toBeGreaterThanOrEqual(before);
-    expect(Date.parse(iso)).toBeLessThanOrEqual(after);
-    expect(formatted).toContain("UTC");
-    expect(result.content[0]?.text).toBe(formatted);
+    expect(created.isError).toBeUndefined();
+    expect(note).toMatchObject({
+      title: "Karachi Foods pricing request",
+      body: "Ali asked for a price list on Friday.",
+      category: "pricing",
+    });
+    expect(created.content[0]?.text).toContain(note.id);
+
+    const listed = await callTool("list_notes", { category: "pricing", limit: 100 });
+    expect(listed.isError).toBeUndefined();
+    expect(listed.structuredContent?.notes).toContainEqual(note);
+    expect(listed.content[0]?.text).toContain("Found");
+
+    const retrieved = await callTool("get_note", { id: note.id });
+    expect(retrieved.isError).toBeUndefined();
+    expect(retrieved.structuredContent?.note).toEqual(note);
+    expect(retrieved.content[0]?.text).toContain(note.title);
+
+    const deleted = await callTool("delete_note", { id: note.id });
+    expect(deleted.isError).toBeUndefined();
+    expect(deleted.structuredContent).toEqual({ id: note.id, deleted: true });
+    expect(deleted.content[0]?.text).toContain("Deleted note");
+
+    const missing = await callTool("get_note", { id: note.id });
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0]?.text).toContain("was not found");
+    expect(missing.content[0]?.text).toContain("list_notes");
   });
 
-  it("returns the time in a requested IANA time zone", async () => {
-    const result = await callTool("get_time", { timezone: "Asia/Karachi" });
+  it("returns recoverable errors for invalid input and missing notes", async () => {
+    const invalidTitle = await callTool("create_note", {
+      title: "   ",
+      body: "Some details",
+      category: "general",
+    });
+    expect(invalidTitle.isError).toBe(true);
+    expect(invalidTitle.content[0]?.text).toContain("Title cannot be empty");
 
-    expect(result.isError).toBeUndefined();
-    expect(result.structuredContent?.timeZone).toBe("Asia/Karachi");
-    expect(result.content[0]?.text).toBe(result.structuredContent?.formatted);
-  });
+    const invalidCategory = await callTool("create_note", {
+      title: "A note",
+      body: "Some details",
+      category: "other",
+    });
+    expect(invalidCategory.isError).toBe(true);
+    expect(invalidCategory.content[0]?.text).toContain("call, follow_up, pricing, or general");
 
-  it("returns a helpful error for an unknown time zone", async () => {
-    const result = await callTool("get_time", { timezone: "Not/AZone" });
+    const invalidId = await callTool("get_note", { id: "not-a-uuid" });
+    expect(invalidId.isError).toBe(true);
+    expect(invalidId.content[0]?.text).toContain("valid UUID");
 
-    expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toContain('Unknown time zone "Not/AZone"');
-    expect(result.content[0]?.text).toContain("Asia/Karachi");
+    const missing = await callTool("delete_note", {
+      id: "00000000-0000-4000-8000-000000000000",
+    });
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0]?.text).toContain("was not found");
+    expect(missing.content[0]?.text).toContain("list_notes");
   });
 });
