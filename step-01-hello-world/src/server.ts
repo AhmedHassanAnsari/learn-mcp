@@ -93,6 +93,8 @@ export function createServer(): McpServer {
           },
         };
       } catch (error) {
+        // An unknown IANA name makes Intl throw a RangeError. Turn it into a
+        // recoverable tool error so the model can retry with a valid zone.
         if (error instanceof RangeError) {
           return {
             content: [

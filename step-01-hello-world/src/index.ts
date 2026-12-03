@@ -2,6 +2,8 @@ import { createMcpHandler } from "agents/mcp/server";
 
 import { createServer } from "./server";
 
+// Built once when the Worker starts. It holds no request data: for every
+// request the handler calls createServer, which builds a fresh McpServer.
 const mcpHandler = createMcpHandler(createServer, {
   route: "/mcp",
 });
