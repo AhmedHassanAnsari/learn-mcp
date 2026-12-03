@@ -46,7 +46,9 @@ A server is only as good as the model's ability to use it. Poorly described or o
 
 ## What you will build
 
-We refactor the step 1 server into a small "notes" toolset (`list_notes`, `get_note`, `create_note`, `delete_note`) stored in Cloudflare Workers KV, then compare a badly designed version against a well-designed one.
+We refactor the step 1 server into a small "notes" toolset (`list_notes`, `get_note`, `create_note`, `delete_note`) stored in Cloudflare Workers KV, then compare a badly designed version against a well-designed one. The notes use KV because Worker memory is temporary and belongs to one running instance: requests may reach a different instance, and an instance can be restarted, so in-memory notes can disappear or appear inconsistently. KV is shared by the Worker instances and persists between requests.
+
+Create the namespace from this step's folder with `npx wrangler kv namespace create learn-mcp-step-02-notes`. Copy the returned namespace ID into `wrangler.jsonc` in the `id` field for the `NOTES` binding. For local development, Wrangler uses a local KV simulator for that binding.
 
 ## Key concepts
 

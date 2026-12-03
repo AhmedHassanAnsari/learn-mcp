@@ -1,0 +1,102 @@
+import { exports } from "cloudflare:workers";
+import { expect } from "vitest";
+import { z } from "zod";
+
+const MCP_URL = "https://example.com/mcp";
+
+const rpcResponseSchema = z.object({
+  jsonrpc: z.literal("2.0"),
+  id: z.union([z.string(), z.number()]),
+  result: z.unknown().optional(),
+  error: z.object({ code: z.number(), message: z.string() }).optional(),
+});
+
+const toolResultSchema = z.object({
+  content: z.array(
+    z.object({
+      type: z.literal("text"),
+      text: z.string(),
+    }),
+  ),
+  structuredContent: z.record(z.string(), z.unknown()).optional(),
+  isError: z.boolean().optional(),
+});
+
+const toolListSchema = z.object({
+  tools: z.array(
+    z.object({
+      name: z.string(),
+      description: z.string().optional(),
+      inputSchema: z.object({
+        type: z.literal("object"),
+        properties: z.record(z.string(), z.unknown()).optional(),
+        required: z.array(z.string()).optional(),
+      }),
+      outputSchema: z.object({ type: z.literal("object") }).optional(),
+      annotations: z
+        .object({
+          readOnlyHint: z.boolean().optional(),
+          openWorldHint: z.boolean().optional(),
+        })
+        .optional(),
+    }),
+  ),
+});
+
+export type ToolResult = z.infer<typeof toolResultSchema>;
+export type Tool = z.infer<typeof toolListSchema>["tools"][number];
+
+function parseBody(body: string, contentType: string | null): unknown {
+  if (contentType?.includes("text/event-stream")) {
+    const dataLine = body
+      .split(/\r?\n/)
+      .find((line) => line.startsWith("data:"));
+
+    if (!dataLine) {
+      throw new Error(`Expected an SSE data line, received: ${body}`);
+    }
+
+    return JSON.parse(dataLine.slice("data:".length).trim());
+  }
+
+  return JSON.parse(body);
+}
+
+async function rpc(method: string, params: unknown): Promise<unknown> {
+  const response = await exports.default.fetch(MCP_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: `${method}-${crypto.randomUUID()}`,
+      method,
+      params,
+    }),
+  });
+
+  expect(response.status).toBe(200);
+
+  const parsed = rpcResponseSchema.parse(
+    parseBody(await response.text(), response.headers.get("content-type")),
+  );
+
+  expect(parsed.error).toBeUndefined();
+
+  return parsed.result;
+}
+
+export async function callTool(
+  name: string,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
+  return toolResultSchema.parse(
+    await rpc("tools/call", { name, arguments: args }),
+  );
+}
+
+export async function listTools(): Promise<Tool[]> {
+  return toolListSchema.parse(await rpc("tools/list", {})).tools;
+}
