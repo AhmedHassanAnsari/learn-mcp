@@ -263,14 +263,14 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 
 - [ ] Your fork is synced with the bootcamp repo
 - [ ] All code for this step is in `step-04-auth/` and pushed to your fork
-- [ ] No secrets are committed (`.dev.vars.example` only)
-- [ ] The server is deployed to your own Cloudflare account and the `/mcp` URL works
-- [ ] It works in claude.ai or Claude Desktop
-- [ ] It works in ChatGPT (custom MCP server)
+- [x] No secrets are committed (`.dev.vars.example` contains placeholders only; real `.dev.vars` is ignored)
+- [x] The server is deployed to your own Cloudflare account and the `/mcp` URL works (verified through MCP Inspector)
+- [ ] It works in claude.ai or Claude Desktop (both clients failed with CIMD and DCR; see `NOTES.md`)
+- [x] It works in ChatGPT (custom MCP server; OAuth completed with DCR)
 - [ ] Project defence recorded (up to five minutes: it works, one tool end to end, one tenant-isolation decision, one change you made; see [SUBMITTING.md](../SUBMITTING.md#10-defend-your-project)) and its link added to this step's NOTES.md
 - [ ] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (add more files if you need them, and crop out anything private), showing signing in and using your own notes in **Claude** and **ChatGPT**
-- [ ] NOTES.md starts with this step's live `/mcp` URL
-- [ ] **[Reflection](../docs/take-charge-of-your-own-learning.md#after-each-step-reflect):** `NOTES.md` ends with three lines in your own words: what you learned, what was hard and how you got past it, and what you will learn next on your own
+- [x] NOTES.md starts with this step's live `/mcp` URL
+- [x] **[Reflection](../docs/take-charge-of-your-own-learning.md#after-each-step-reflect):** `NOTES.md` ends with three lines in your own words: what you learned, what was hard and how you got past it, and what you will learn next on your own
 - [ ] Tagged `step-04-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
 - [ ] Submitted once through the [form](https://forms.gle/u1m8F7UjDJxk3J9M6), or your response there updated: fork URL, the last step you completed and its live server URL (see [SUBMITTING.md](../SUBMITTING.md#8-submit-your-work))
 

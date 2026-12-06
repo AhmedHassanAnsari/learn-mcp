@@ -1,0 +1,32 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-05",
+	// Better Auth and MCP SDK dependencies can import both specifiers. Resolve
+	// them to one Zod entrypoint so the Worker has one copy at runtime.
+	"alias": {
+		"zod/v4": "./node_modules/zod/index.js"
+	},
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-04.ahmed-stockroom.workers.dev"
+	},
+	"kv_namespaces": [
+	 {
+      "binding": "NOTES",
+      "id": "eccab14398834c50894887457a89eb04"
+    }
+	],
+	"d1_databases": [
+	  {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "ead74d46-85e3-4fea-9974-37deab7883df"
+    }
+	],
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": ["/mcp", "/api/auth/*", "/.well-known/*"]
+	}
+}
