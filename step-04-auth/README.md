@@ -265,10 +265,10 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 - [ ] All code for this step is in `step-04-auth/` and pushed to your fork
 - [x] No secrets are committed (`.dev.vars.example` contains placeholders only; real `.dev.vars` is ignored)
 - [x] The server is deployed to your own Cloudflare account and the `/mcp` URL works (verified through MCP Inspector)
-- [ ] It works in claude.ai or Claude Desktop (both clients failed with CIMD and DCR; see `NOTES.md`)
+- [x] It works in claude.ai or Claude Desktop (Claude Desktop authenticated and created/listed a note; see `claude.png`)
 - [x] It works in ChatGPT (custom MCP server; OAuth completed with DCR)
-- [ ] Project defence recorded (up to five minutes: it works, one tool end to end, one tenant-isolation decision, one change you made; see [SUBMITTING.md](../SUBMITTING.md#10-defend-your-project)) and its link added to this step's NOTES.md
-- [ ] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (add more files if you need them, and crop out anything private), showing signing in and using your own notes in **Claude** and **ChatGPT**
+- [x] Project defence recorded (up to five minutes: it works, one tool end to end, one tenant-isolation decision, one change you made; see [SUBMITTING.md](../SUBMITTING.md#10-defend-your-project)) and its link added to this step's NOTES.md
+- [ ] Screenshots are committed in this step's folder as `claude.png` and `chatgpt.png` (both files are present locally but still need your commit; add more files if you need them, and crop out anything private), showing signing in and using your own notes in **Claude** and **ChatGPT**
 - [x] NOTES.md starts with this step's live `/mcp` URL
 - [x] **[Reflection](../docs/take-charge-of-your-own-learning.md#after-each-step-reflect):** `NOTES.md` ends with three lines in your own words: what you learned, what was hard and how you got past it, and what you will learn next on your own
 - [ ] Tagged `step-04-done` and pushed (in GitHub Desktop: **History**, right-click the commit, **Create Tag…**, then **Push origin**)
