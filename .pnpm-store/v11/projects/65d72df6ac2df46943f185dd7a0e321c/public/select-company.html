@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Choose a Stockroom company</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f6f8; color: #17212b; }
+      main { width: min(28rem, calc(100% - 2rem)); padding: 2rem; background: white; border: 1px solid #dce2e8; border-radius: 1rem; box-shadow: 0 1rem 3rem #17212b12; }
+      select, button { width: 100%; padding: .8rem 1rem; border: 1px solid #cbd5de; border-radius: .55rem; font: inherit; }
+      button { margin-top: 1rem; border: 0; background: #176b52; color: white; font-weight: 650; cursor: pointer; }
+      [data-status] { min-height: 1.5rem; color: #526171; }
+    </style>
+    <script type="module" src="/auth-ui.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Choose a Stockroom company</h1>
+      <p>This connector will act for the company you choose. You can reconnect later to choose another company.</p>
+      <label for="company">Company</label>
+      <select id="company" data-company-select>
+        <option value="">Loading your companies…</option>
+      </select>
+      <button type="button" data-company-continue>Continue</button>
+      <p role="status" aria-live="polite" data-status></p>
+    </main>
+  </body>
+</html>

@@ -136,6 +136,8 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 
 ## Testing targets
 
+Run `npm test` with Docker Desktop running. Alongside the Workers-runtime tests, it starts a disposable local PostgreSQL 17 container, applies the numbered migrations, and checks the fixed business queries against real rows; the test script removes the container when it finishes. It does not connect to Neon or change your step database.
+
 - claude.ai and Claude Desktop (primary)
 - ChatGPT (custom MCP server)
 

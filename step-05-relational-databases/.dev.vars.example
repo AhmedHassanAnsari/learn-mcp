@@ -1,0 +1,4 @@
+BETTER_AUTH_SECRET=replace-with-a-random-secret-at-least-32-characters
+GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+postgress=replace-with-the-Neon-step-05-dev-branch-connection-string
