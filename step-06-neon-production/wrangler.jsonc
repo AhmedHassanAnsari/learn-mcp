@@ -1,0 +1,38 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-06",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-09",
+	// Better Auth and MCP SDK dependencies can import both specifiers. Resolve
+	// them to one Zod entrypoint so the Worker has one copy at runtime.
+	"alias": {
+		"zod/v4": "./node_modules/zod/index.js"
+	},
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-06.ahmed-stockroom.workers.dev"
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			// Replace with the ID created using Wrangler's --caching-disabled option.
+			"id": "0c54e710e873455794740bba40664d4c"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-06-auth",
+			"database_id": "f2fb115c-51d0-429c-8e5b-570976c4c589",
+			"remote": true
+		}
+	],
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/mcp",
+			"/api/auth/*",
+			"/.well-known/*"
+		]
+	}
+}

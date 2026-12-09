@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-06-tests",
+  "main": "test/worker.ts",
+  "compatibility_date": "2026-12-09",
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.ahmed-stockroom.workers.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "step-06-auth-test-db",
+      "database_id": "step-06-auth-test-db"
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+}

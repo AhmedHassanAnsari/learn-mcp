@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in to Stockroom</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f6f8; color: #17212b; }
+      main { width: min(26rem, calc(100% - 2rem)); padding: 2rem; background: white; border: 1px solid #dce2e8; border-radius: 1rem; box-shadow: 0 1rem 3rem #17212b12; }
+      button { width: 100%; padding: .8rem 1rem; border: 0; border-radius: .55rem; background: #176b52; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+      [data-status] { min-height: 1.5rem; color: #526171; }
+    </style>
+    <script type="module" src="/auth-ui.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Sign in to Stockroom</h1>
+      <p>Continue with Google to connect your Stockroom account to this MCP server.</p>
+      <button type="button" data-google-sign-in>Continue with Google</button>
+      <p role="status" aria-live="polite" data-status></p>
+    </main>
+  </body>
+</html>
